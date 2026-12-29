@@ -1,0 +1,63 @@
+.peta-visual-recipe-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+
+.peta-visual-recipe-choice {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peta-visual-recipe-choice:hover:not(:disabled) { border-color: var(--accent-primary); background: var(--bg-surface-hover); }
+.peta-visual-recipe-choice:active:not(:disabled) { background: var(--bg-surface-active, var(--bg-surface-hover)); }
+.peta-visual-recipe-choice.is-selected { border-color: var(--accent-primary); }
+.peta-visual-recipe-choice:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; }
+.peta-visual-recipe-choice:disabled { cursor: not-allowed; opacity: .65; }
+
+.peta-visual-recipe-preview {
+  display: block;
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.peta-visual-recipe-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; color: var(--text-primary); font-size: 14px; }
+.peta-visual-recipe-label strong { min-width: 0; overflow-wrap: anywhere; }
+.peta-visual-recipe-status { display: flex; flex: 0 0 15px; color: var(--accent-primary); }
+.peta-visual-recipe-description { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+
+.workflow-theme-disclosure summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; color: var(--text-primary); cursor: pointer; list-style: none; }
+.workflow-theme-disclosure summary::after { content: '+'; color: var(--text-secondary); font-size: 18px; }
+.workflow-theme-disclosure[open] summary::after { content: '−'; }
+.workflow-theme-disclosure summary:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; }
+.workflow-theme-disclosure[open] > .peta-theme-picker { margin-top: 12px; }
+
+@media (min-width: 720px) {
+  .peta-visual-recipe-picker:not(.peta-visual-recipe-picker-compact) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .peta-visual-recipe-choice { padding: 10px; }
+}
+
+.peta-visual-recipe-picker-compact .peta-visual-recipe-choice { padding: 8px; gap: 6px; }
+.peta-visual-recipe-picker-compact .peta-visual-recipe-preview { height: 90px; }
+.peta-visual-recipe-picker-compact .peta-visual-recipe-label { font-size: 13px; }
+
+@media (forced-colors: active) {
+  .peta-visual-recipe-choice.is-selected { border: 2px solid Highlight; }
+  .peta-visual-recipe-choice:focus-visible { outline-color: CanvasText; }
+  .workflow-theme-disclosure summary:focus-visible { outline-color: CanvasText; }
+}

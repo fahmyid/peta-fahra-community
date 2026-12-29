@@ -1,0 +1,42 @@
+{
+  "name": "peta-fahra-community",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Editor peta pikiran yang berjalan lokal dan dapat di-host sendiri.",
+  "packageManager": "pnpm@10.14.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "preview:editor:build": "pnpm --filter @peta/web exec vite build --config vite.editor-preview.config.ts",
+    "preview:editor": "node scripts/serve-editor-preview.mjs",
+    "dev": "pnpm --filter @peta/web dev",
+    "build": "pnpm --filter @peta/web build && pnpm --filter @peta/api build && pnpm --filter @peta/mcp build",
+    "typecheck": "pnpm --filter @peta/web typecheck && pnpm --filter @peta/api typecheck && pnpm --filter @peta/realtime typecheck && pnpm --filter @peta/mcp typecheck && pnpm --filter @peta/worker typecheck",
+    "lint": "pnpm --filter @peta/web lint && pnpm --filter @peta/api lint && pnpm --filter @peta/mcp lint",
+    "test": "pnpm --filter @peta/web test:run && node scripts/test-editor-browser-workflow.mjs && node scripts/test-editor-resize-clipboard.mjs && node scripts/test-editor-clipboard-delete.mjs && node --test tests/unit/*.test.mjs tests/security/*.test.mjs",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm build",
+    "db:generate": "prisma generate",
+    "db:migrate": "node scripts/prisma-with-env.mjs migrate deploy",
+    "db:test-migrations": "node scripts/test-migrations.mjs",
+    "test:realtime": "node scripts/test-realtime.mjs",
+    "test:performance": "tsx scripts/performance-fixtures.ts",
+    "test:attachments-local": "node scripts/test-attachments-local.mjs",
+    "test:markdown-import-local": "tsx scripts/test-markdown-import-local.ts",
+    "test:trash-bulk-local": "node scripts/test-trash-bulk-local.mjs",
+    "db:seed": "tsx prisma/seed/seed.ts",
+    "dev:api": "node --env-file=.env.local --import tsx apps/api/src/index.ts",
+    "dev:realtime": "node --env-file=.env.local --import tsx services/realtime/src/index.ts",
+    "dev:mcp": "node --env-file=.env.local --import tsx services/mcp/src/index.ts",
+    "dev:worker": "node --env-file=.env.local --import tsx services/worker/src/index.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@prisma/client": "^6.14.0",
+    "@types/node": "^22.15.0",
+    "prisma": "^6.14.0",
+    "socket.io-client": "^4.8.3",
+    "tsx": "^4.19.0",
+    "typescript": "^5.9.2"
+  }
+}

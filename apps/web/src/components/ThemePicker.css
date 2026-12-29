@@ -1,0 +1,72 @@
+.peta-theme-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+
+.peta-theme-choice {
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-elevated);
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.peta-theme-choice:hover:not(:disabled) {
+  border-color: var(--accent-primary);
+  background: var(--bg-surface-hover);
+}
+
+.peta-theme-choice:active:not(:disabled) {
+  background: var(--bg-surface-active, var(--bg-surface-hover));
+}
+
+.peta-theme-choice.is-selected { border-color: var(--accent-primary); }
+.peta-theme-choice:focus-visible { outline: 3px solid var(--border-focus); outline-offset: 3px; }
+.peta-theme-choice:disabled { cursor: not-allowed; opacity: .65; }
+
+.peta-theme-choice-preview {
+  display: block;
+  width: 100%;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.peta-theme-choice-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.peta-theme-choice-label strong { min-width: 0; overflow-wrap: anywhere; }
+.peta-theme-choice-status { display: flex; flex: 0 0 15px; color: var(--accent-primary); }
+.peta-theme-choice-description { font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.peta-theme-picker-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.peta-theme-picker-compact .peta-theme-choice { padding: 8px; gap: 6px; }
+.peta-theme-picker-compact .peta-theme-choice-preview { height: 70px; }
+.peta-theme-picker-compact .peta-theme-choice-label { font-size: 13px; }
+
+@media (max-width: 640px) {
+  .peta-theme-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .peta-theme-choice { padding: 8px; }
+}
+
+@media (forced-colors: active) {
+  .peta-theme-choice.is-selected { border: 2px solid Highlight; }
+  .peta-theme-choice:focus-visible { outline-color: CanvasText; }
+}

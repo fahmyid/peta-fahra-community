@@ -1,0 +1,12 @@
+node_modules/
+dist/
+runtime/
+coverage/
+playwright-report/
+test-results/
+.peta-data/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store

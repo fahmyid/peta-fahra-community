@@ -1,0 +1,25 @@
+.editor-canvas-motif {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  container-type: size;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.editor-canvas-motif svg { display: block; overflow: visible; pointer-events: none; }
+.editor-canvas-motif-text {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: min(16vw, 220px);
+  font-size: min(16cqw, 220px, 45cqh);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: normal;
+}
+.editor-canvas-motif-dot {
+  fill: color-mix(in srgb, var(--map-grid-color) var(--map-dot-opacity), transparent);
+}
+.canvas-viewport > .canvas-svg { position: relative; z-index: 1; }
+
+@media print { .editor-canvas-motif { display: none; } }

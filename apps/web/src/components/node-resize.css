@@ -1,0 +1,10 @@
+.node-resize-handle { cursor: nwse-resize; touch-action: none; }
+.node-group.is-pending-cut { opacity: .55; }
+.node-group.is-pending-cut .node-selection-ring { stroke-dasharray: 5 4; }
+.node-size-controls { border: 0; margin: 0; padding: 0; min-width: 0; }
+.node-size-controls legend { font-weight: 650; font-size: 13px; padding: 0; margin-bottom: 8px; }
+.node-size-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.node-size-fields label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.node-size-fields input { width: 100%; min-width: 0; min-height: 40px; border: 1px solid var(--border-default); border-radius: 8px; padding: 8px; background: var(--bg-surface); color: var(--text-primary); }
+
+.canvas-clipboard-receiver { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; margin: 0; opacity: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; top: 0; left: 0; }

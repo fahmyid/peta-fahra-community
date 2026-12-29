@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  USER
+}
+
+enum ShareRole {
+  VIEWER
+  EDITOR
+}
+
+enum MapLayout {
+  MINDMAP
+  ORG_CHART
+  LIST
+}
+
+enum AttachmentStatus {
+  PENDING
+  READY
+  QUARANTINED
+  DELETED
+}
+
+enum AttachmentKind {
+  IMAGE
+  FILE
+}
+
+model User {
+  id            String            @id @default(uuid())
+  email         String            @unique
+  displayName   String
+  passwordHash  String
+  role          Role              @default(USER)
+  ownedWorkspaces Workspace[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+  memberships   WorkspaceMember[]
+  sessions      Session[]
+  passkeys      PasskeyCredential[]
+  favorites     Favorite[]
+  createdAttachments Attachment[] @relation("AttachmentCreator")
+}
+
+model PasskeyCredential {
+  id           String   @id @default(uuid())
+  userId       String
+  credentialId String   @unique
+  publicKey    String
+  counter      Int      @default(0)
+  createdAt    DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  userAgent String   @default("unknown")
+  clientIp  String?
+  lastSeenAt DateTime @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Workspace {
+  id        String    @id @default(uuid())
+  name      String
+  slug      String    @unique
+  ownerId   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  owner     User      @relation(fields: [ownerId], references: [id])
+  apiKeys   ApiKey[]
+  members   WorkspaceMember[]
+  maps      Map[]
+  folders   Folder[]
+  attachments Attachment[]
+}
+
+model WorkspaceMember {
+  workspaceId String
+  userId      String
+  role        Role
+  joinedAt    DateTime @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+}
+
+model Folder {
+  id          String     @id @default(uuid())
+  workspaceId String
+  name        String
+  deletedAt   DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  maps        Map[]
+
+  @@index([workspaceId, deletedAt])
+}
+
+model Map {
+  id               String     @id @default(uuid())
+  workspaceId      String
+  folderId         String?
+  title            String
+  layout           MapLayout  @default(MINDMAP)
+  theme            String     @default("minimal")
+  documentJson     Json
+  documentRevision Int        @default(1)
+  pinnedAt        DateTime?
+  archivedAt      DateTime?
+  deletedAt        DateTime?
+  purgeAt          DateTime?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+  workspace        Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  folder           Folder?    @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  versions         Version[]
+  shareLinks       ShareLink[]
+  favorites        Favorite[]
+  nodeAttachments  NodeAttachment[]
+
+  @@index([workspaceId, deletedAt, updatedAt])
+  @@index([workspaceId, deletedAt, archivedAt, pinnedAt, updatedAt])
+  @@index([folderId, deletedAt])
+}
+
+model Version {
+  id         String   @id @default(uuid())
+  mapId      String
+  actorType  String
+  actorId    String?
+  name       String?
+  description String?
+  summary    String
+  documentJson Json
+  pinned     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  map        Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  attachmentRefs VersionAttachment[]
+
+  @@index([mapId, createdAt])
+}
+
+model Attachment {
+  id                  String           @id @default(uuid())
+  workspaceId         String
+  sha256               String
+  storageKey          String
+  originalName        String
+  normalizedExtension String
+  mimeType             String
+  sizeBytes            BigInt
+  width                Int?
+  height               Int?
+  status               AttachmentStatus @default(PENDING)
+  createdBy            String
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  deletedAt            DateTime?
+  workspace            Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creator              User             @relation("AttachmentCreator", fields: [createdBy], references: [id])
+  nodeRefs             NodeAttachment[]
+  versionRefs          VersionAttachment[]
+
+  @@unique([workspaceId, sha256])
+  @@index([workspaceId, status, createdAt])
+}
+
+model NodeAttachment {
+  id           String         @id
+  mapId        String
+  nodeId       String
+  attachmentId String
+  kind         AttachmentKind
+  orderIndex   Int            @default(0)
+  caption      String?
+  altText      String?
+  decorative   Boolean        @default(false)
+  displayMode  String         @default("list")
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  map          Map            @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  attachment   Attachment     @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
+
+  @@unique([mapId, nodeId, attachmentId])
+  @@index([mapId, nodeId, orderIndex])
+  @@index([attachmentId])
+}
+
+model VersionAttachment {
+  versionId    String
+  attachmentId String
+  version      Version    @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Restrict)
+
+  @@id([versionId, attachmentId])
+  @@index([attachmentId])
+}
+
+model ShareLink {
+  id               String   @id @default(uuid())
+  mapId            String
+  tokenHash        String   @unique
+  tokenEncrypted   String?
+  createdBy        String?
+  role             ShareRole
+  passwordHash     String?
+  passwordRevision Int      @default(0)
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  createdAt        DateTime @default(now())
+  map              Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
+  sessions         ShareSession[]
+}
+
+model Favorite {
+  userId    String
+  mapId     String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  map       Map      @relation(fields: [mapId], references: [id], onDelete: Cascade)
+
+  @@id([userId, mapId])
+  @@index([mapId])
+}
+
+model ImportMarker {
+  id         String   @id
+  checksum   String
+  sourcePath String
+  importedAt DateTime @default(now())
+}
+
+model ShareSession {
+  id               String   @id @default(uuid())
+  shareLinkId      String
+  tokenHash        String   @unique
+  passwordRevision Int      @default(0)
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime @default(now())
+  shareLink        ShareLink @relation(fields: [shareLinkId], references: [id], onDelete: Cascade)
+}
+
+model ApiKey {
+  id          String        @id @default(uuid())
+  workspaceId String
+  name        String
+  prefix      String
+  keyHash     String        @unique
+  expiresAt   DateTime?
+  revokedAt   DateTime?
+  lastUsedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  scopes      ApiKeyScope[]
+}
+
+model ApiKeyScope {
+  id      String @id @default(uuid())
+  apiKeyId String
+  scope    String
+  apiKey   ApiKey @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, scope])
+}
+
+model AuditLog {
+  id          BigInt   @id @default(autoincrement())
+  workspaceId String?
+  actorType   String?
+  actorId     String?
+  action      String
+  resourceType String?
+  resourceId  String?
+  result      String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([workspaceId, createdAt])
+}
