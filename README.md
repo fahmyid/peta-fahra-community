@@ -1,64 +1,85 @@
 # Peta Community
 
-Peta Community adalah editor peta pikiran untuk menyusun gagasan, catatan, dan hubungan antartopik. Editor bisa dicoba di browser tanpa akun. Untuk menyimpan peta di server, mengelola akses, dan berbagi dengan orang lain, jalankan aplikasi beserta API.
+Susun ide, catatan, dan keputusan menjadi peta pikiran yang bisa diedit dari browser. Peta Community cocok untuk pelajar yang merangkum materi, fasilitator yang mengelompokkan ide, atau tim kecil yang menyiapkan rencana bersama.
 
-![Editor Peta Community menampilkan peta fiktif Perpustakaan Orbit dengan cabang koleksi buku, ruang baca, klub cerita, dan layanan keliling.](docs/media/perpustakaan-orbit.png)
+[Coba demo lokal](#coba-demo-lokal) · [Pilih penyimpanan](#pilih-penyimpanan) · [Bagikan peta](#bagikan-peta) · [Atasi kendala](#atasi-kendala)
 
-## Coba editor lokal
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/orbit-editor-dark.webp">
+  <img src="docs/media/orbit-editor-light.webp" alt="Editor Peta Community menampilkan peta fiktif Perpustakaan Orbit. Topik utama bercabang ke Koleksi buku, Ruang baca, Klub cerita, dan Layanan keliling.">
+</picture>
 
-Siapkan Node.js 22.12 atau lebih baru dan pnpm 10.14.0. Jalankan perintah ini dari folder proyek.
+*Tangkapan editor yang terhubung ke API, dengan data fiktif.* Cabang **Koleksi buku** memuat **Atlas langit** dan **Cerita petualangan**. Cabang **Ruang baca** memuat **Meja diskusi** dan **Sudut baca tenang**. **Klub cerita** punya jadwal baca hari Sabtu, dan **Layanan keliling** punya pemberhentian Taman Bintang. [Buka contoh Markdown](tests/fixtures/perpustakaan-orbit.md) untuk mengimpor peta ini di aplikasi.
+
+## Coba demo lokal
+
+**Prasyarat:** Git, Node.js 22.12 atau lebih baru, pnpm 10.14.0, dan browser. Instalasi awal membutuhkan internet untuk mengunduh dependensi.
 
 ```sh
+git clone https://github.com/fahmyid/peta-fahra-community
+cd peta-fahra-community
 pnpm install --frozen-lockfile
 pnpm preview:editor:build
 pnpm preview:editor
 ```
 
-Buka `http://127.0.0.1:4310`. Peta **Perpustakaan Orbit** adalah contoh fiktif yang bisa diedit. Pilih simpul lalu tekan `Tab` untuk menambah anak, `Enter` untuk menambah saudara, atau `F2` untuk mengganti label. Gunakan menu ekspor untuk menyimpan salinan JSON atau SVG.
+1. Buka [editor lokal](http://127.0.0.1:4310) dan pilih **Mulai bekerja** jika panduan muncul.
+2. Pilih simpul **Koleksi buku**. Jika simpul di luar layar, ketuk **Sesuaikan dengan layar (Fit)** pada kontrol zoom.
+   - **Di HP**, ketuk **Anak** pada bilah aksi bawah. Ketik **Atlas langit**, lalu ketuk **Fit** untuk keluar dari isian dan menyimpan label. Untuk mengganti nama, pilih simpulnya, ketuk **Ubah**, lalu ketuk **Fit** setelah selesai.
+   - **Dengan keyboard**, tekan `Tab` untuk menambah anak, ketik **Atlas langit**, lalu tekan `Enter` untuk menyimpan label dan `Escape` untuk menutup isian simpul berikutnya. Gunakan `F2` untuk mengganti nama.
+3. Muat ulang halaman dan pastikan **Atlas langit** masih muncul. Ketuk **Fit** bila simpul di luar layar. Buka **Lainnya → JSON** untuk menyimpan salinan yang bisa diimpor kembali, atau **Lainnya → SVG** untuk menyimpan gambar peta.
 
-Demo mendukung tautan web di node. Untuk berbagi, memakai riwayat versi server, atau mengunggah lampiran, jalankan aplikasi dan API. Perubahan di demo tersimpan di browser untuk alamat tersebut. Menghapus data situs juga menghapus perubahan itu. Gunakan ekspor jika ingin menyimpan salinan di luar browser.
+Demo menyimpan perubahan di browser pada alamat yang sama. Menghapus data situs akan menghapus perubahan lokal. Demo berjalan tanpa akun, API, atau database. **Bagikan** dan **Riwayat versi** memerlukan API. Unggah lampiran juga memerlukan PostgreSQL.
 
-## Jalankan aplikasi dan API
+## Pilih penyimpanan
 
-Salin konfigurasi contoh dan isi `OWNER_PASSWORD` dengan kata sandi milik Anda. Atur `OWNER_EMAIL` untuk akun lokal. Contoh ini memakai file store pada folder `.peta-data/community`. Untuk uji pertama gunakan data fiktif, folder baru yang dapat ditulis, serta database dan Redis khusus uji jika fitur tersebut diaktifkan.
+| Kebutuhan | Jalur yang dipakai |
+| --- | --- |
+| Coba pintasan, relasi, sketsa dan tema | Demo lokal |
+| Simpan peta di server, impor Markdown atau JSON, lihat riwayat versi dan buat tautan | Aplikasi + API dengan file store |
+| Unggah lampiran gambar atau dokumen | Aplikasi + API dengan PostgreSQL |
 
-```sh
-cp .env.example .env.local
-pnpm db:generate
+**Menyimpan peta**
+
+```mermaid
+flowchart TB
+    accTitle: Alur simpan peta
+    accDescr: Editor aplikasi mengirim peta ke API untuk disimpan di file store atau PostgreSQL.
+    A["Editor aplikasi"] --> B["API menyimpan peta"]
+    B --> F["File store / PostgreSQL"]
 ```
 
-Jalankan `pnpm dev:api` di terminal pertama dan `pnpm dev` di terminal kedua. Buka `http://127.0.0.1:3100`, lalu masuk dengan akun yang Anda atur. Dari daftar peta, buat dokumen baru atau impor [contoh Markdown Perpustakaan Orbit](tests/fixtures/perpustakaan-orbit.md). Untuk mencoba undangan atau tautan berbagi, gunakan dokumen contoh milik sendiri. Lampiran file memerlukan PostgreSQL.
+Di aplikasi, editor mengirim peta lewat API ke file store atau PostgreSQL. Demo menulis ke penyimpanan browser.
 
-| Pengaturan | Kapan diisi |
-| --- | --- |
-| `API_PORT`, `API_BASE_URL`, `API_PROXY_TARGET` | Setel bersama bila port API lokal diubah. Pertahankan `VITE_API_BASE_URL=.` agar permintaan browser lewat proxy web. |
-| `DATA_ROOT` | Pilih folder baru yang dapat ditulis. File store menyimpan datanya di sini. Dengan PostgreSQL, berkas lampiran juga berada di folder ini. |
-| `DATABASE_URL`, `SESSION_SECRET` | Untuk PostgreSQL, gunakan URL database milik Anda, isi rahasia sesi acak yang unik, ubah `STORAGE_DRIVER=postgres`, lalu jalankan `pnpm db:migrate`. |
-| `REALTIME_PORT`, `REALTIME_PROXY_TARGET` | Jalankan `pnpm dev:realtime` untuk menguji layanan realtime. Setel target sesuai port. |
-| `MCP_PUBLIC_HOST` | Panel akun menampilkan endpoint HTTPS berdasarkan hostname yang Anda atur. `pnpm dev:mcp` menyediakan layanan loopback di `http://127.0.0.1:3400/mcp`. Token akun memberi hak CRUD peta sesuai izin token dan workspace. Perlakukan token sebagai kredensial. |
-| `REDIS_URL` | Setel Redis khusus instalasi bila menguji antrean persisten. Worker dapat dijalankan dengan `pnpm dev:worker`, tetapi handler pekerjaan saat ini masih mengembalikan status gagal. Worker tidak dibutuhkan untuk membuat dan berbagi peta. |
+**Membuka tautan**
+
+```mermaid
+flowchart TB
+    accTitle: Alur membuka tautan peta
+    accDescr: Penerima membuka tautan dan API memeriksa akses. Jika diizinkan, peta aktif tampil hanya-baca.
+    P["Penerima membuka tautan"] --> S["API memeriksa akses"]
+    S -->|Diizinkan| R["Peta aktif hanya-baca"]
+```
+
+Saat penerima membuka tautan, API memeriksa izin, termasuk kata sandi dan tenggat jika disetel. Jika akses diizinkan, penerima melihat peta aktif dalam mode hanya-baca.
+
+Mulai dengan [file store](docs/setup.md#file-store) untuk login, mengelola peta dan berbagi secara lokal. Ikuti [setup PostgreSQL](docs/setup.md#postgresql) bila membutuhkan lampiran atau penyimpanan database. Panduan yang sama menjelaskan [hosting sendiri](docs/setup.md#hosting-sendiri) dan [pengujian](docs/setup.md#pengujian).
 
 ## Bagikan peta
 
-Buka **Bagikan** di editor atau pilih peta dari panel **Berbagi**. Jika perlu, isi kata sandi dan masa berlaku sebelum memilih **Buat tautan**. Setelah server mengonfirmasi opsi, pilih **Salin**. Coba tautan di jendela privat dengan data fiktif sebelum mengirimkannya.
+Di aplikasi dengan API, buka peta dan pilih **Bagikan**. Di HP, buka **Lainnya → Bagikan** di bilah atas. Di demo lokal, gunakan **Lainnya → SVG** untuk membagikan gambar peta sebagai berkas.
 
-Siapa pun yang memiliki URL dapat membaca versi aktif peta, termasuk catatan, referensi, dan lampiran. Tautan memberi akses hanya-baca, dan penerima tetap dapat menyalin isi atau mengunduh lampiran. Jika Anda menetapkan kata sandi, penerima juga memerlukannya. Tautan tanpa tenggat berlaku sampai dicabut. Saat opsi diubah dalam dialog yang sama, aplikasi mencabut tautan dari dialog itu sebelum dapat membuat pengganti. Tautan lain dikelola masing-masing di panel **Berbagi**. Pencabutan menghentikan kunjungan berikutnya, sedangkan salinan yang sudah dibuat penerima tetap di perangkat mereka.
+1. Isi kata sandi dan masa berlaku bila perlu, lalu pilih **Buat tautan**.
+2. Setelah tautan muncul, pilih **Salin**. Tempel di jendela privat untuk memastikan peta terbuka hanya-baca. Jika memakai kata sandi, masukkan kata sandi saat diminta.
 
-## Hosting sendiri
+Alamat `127.0.0.1` hanya bisa dibuka di perangkat yang menjalankan aplikasi. Untuk membuka aplikasi atau tautan dari HP atau perangkat lain, gunakan alamat [hosting](docs/setup.md#hosting-sendiri) yang dapat dijangkau perangkat tersebut.
 
-- Sajikan web melalui HTTPS dari hasil `pnpm build` dan arahkan rute aplikasi, termasuk `/app/…` dan `/share/…`, ke HTML aplikasi. Teruskan `/api/` ke API privat agar URL origin yang sama dapat dipakai. Setel `APP_URL` dan `CORS_ORIGIN` ke origin yang Anda gunakan. Untuk domain berbagi terpisah, isi `SHARE_HOST` pada API dan `VITE_SHARE_BASE_URL` saat build, lalu uji navigasi langsung dan API berbagi pada domain tersebut.
-- Izinkan API diakses melalui reverse proxy tepercaya. Tetapkan ulang `X-Forwarded-Proto`, `X-Forwarded-For`, dan `X-Real-IP` dari koneksi terverifikasi. Hapus header `CF-Connecting-IP` dan `CF-Visitor` dari klien, atau isi dari lapisan tepercaya yang memang menyediakannya. API memakai informasi ini untuk membatasi percobaan masuk dan menetapkan cookie. [Dokumentasi header proxy](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_set_header)
-- Pertahankan port worker di loopback atau jaringan layanan privat. Rute antreannya menerima payload tanpa autentikasi aplikasi. Batasi akses langsung ke database dan Redis. Jika memakai PostgreSQL, cadangkan database dan direktori lampiran bersama. Jika memakai file store, cadangkan `DATA_ROOT`. Simpan `SESSION_SECRET` untuk pemulihan tautan berbagi yang sudah dibuat pada PostgreSQL.
-- Periksa `/health/ready` sebelum membuka akses. Uji pembaca anonim, kata sandi, masa berlaku, pencabutan, dan lampiran dari profil browser lain. Integrasi gateway dan deployment produksi memerlukan pengujian pada instalasi Anda sendiri.
+Pemegang tautan dapat membaca versi aktif, menyalin isi, dan mengunduh lampiran yang dibagikan. Jika ada kata sandi, penerima juga memerlukannya. Tautan tanpa tenggat berlaku sampai dicabut. Ubah opsi di dialog untuk mencabut tautan yang dibuat di sana sebelum membuat pengganti. Kelola tautan lain di panel **Berbagi**. Pencabutan menghentikan akses berikutnya, sementara salinan yang sudah diambil tetap berada pada penerima.
 
-## Pengujian dan asal materi
+## Atasi kendala
 
-Setelah instalasi paket, buat Prisma Client untuk typecheck dan tes API. Langkah ini tidak memerlukan database yang sedang berjalan.
+- **Versi Node atau pnpm berbeda.** Cek `node -v` dan `pnpm -v`, lalu ulangi pemasangan dengan versi prasyarat.
+- **Port demo terpakai.** Di shell yang mendukung assignment POSIX, jalankan `PETA_PREVIEW_PORT=4311 pnpm preview:editor` dan buka alamat baru yang dicetak. Browser memakai penyimpanan berbeda untuk setiap port.
+- **Login gagal atau API belum siap.** Ikuti [diagnosis file store](docs/setup.md#diagnosis). Jika typecheck atau build API gagal karena Prisma Client belum ada, jalankan `pnpm db:generate` dulu.
 
-```sh
-pnpm db:generate
-pnpm exec playwright install chromium --only-shell
-pnpm check
-```
-
-Editor, skema dokumen, dan layanan berasal dari implementasi Peta. Visual README dibuat dari browser lokal dengan peta fiktif yang disertakan di repo ini. Lihat [atribusi komponen pihak ketiga](THIRD-PARTY.md) untuk pustaka dan ikon yang dipakai.
+Langkah demo dan berbagi diperiksa dengan data fiktif pada Chromium di macOS, termasuk uji sentuh di layar HP emulasi. Lihat [batas uji](docs/setup.md#pengujian) dan [atribusi pustaka](THIRD-PARTY.md).
